@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina Agentic Platform - PCO Case Worker v3</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f3f5f8;
+            color: #0d1e3d;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .header-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #5c6e8d;
+            font-weight: 600;
+            margin-bottom: 32px;
+        }
+
+        /* ── Outer row: three layers + two connectors ── */
+        .diagram-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 1140px;
+            gap: 0;
+        }
+
+        /* ─── CONNECTOR (CSS dashed line + arrowhead) ─── */
+        .connector {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            width: 48px;
+            position: relative;
+        }
+
+        /* The dashed line */
+        .connector::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-top: 1.5px dashed #8fa3be;
+        }
+
+        /* Arrowhead pointing right */
+        .connector::after {
+            content: '';
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-left: 8px solid #8fa3be;
+        }
+
+        /* Two-headed connector: also has a left arrowhead */
+        .connector.bidirectional::before {
+            left: 10px;
+        }
+        .connector.bidirectional .left-arrow {
+            position: absolute;
+            left: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-right: 8px solid #8fa3be;
+        }
+
+        /* ─────── LAYER 1: PCO Case Worker circle ─────── */
+        .layer-core {
+            position: relative;
+            /* Width = semi-circle left overhang (44px) + semi-circle width (210px) - overhang = 166px.
+               Simpler: just match the semi-circle width so its right edge is the right edge of this layer. */
+            width: 166px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Right-leaning semi-circle (bulges right, flat edge on left) */
+        .semi-circle-bg {
+            position: absolute;
+            left: -44px;
+            width: 210px;
+            height: 420px;
+            border-radius: 0 210px 210px 0;
+            background-color: rgba(220, 225, 235, 0.55);
+            z-index: 0;
+        }
+
+        .core-circle {
+            position: relative;
+            z-index: 1;
+            width: 148px;
+            height: 148px;
+            background-color: #0f274d;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 16px;
+            /* Push the circle leftward so it sits inside the semi-circle,
+               leaving the semi-circle's right bulge as the visible outer edge */
+            margin-right: 18px;
+            box-shadow: 0 10px 30px rgba(15, 39, 77, 0.18);
+        }
+
+        .core-circle svg.bot-icon {
+            width: 42px;
+            height: 42px;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+
+        .core-circle span {
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        /* ─────── LAYER 2: Workspace group ─────── */
+        .layer-workspace {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .workspace-group {
+            background-color: rgba(203, 212, 225, 0.22);
+            border: 1.5px solid #cbd4e1;
+            border-radius: 28px;
+            padding: 24px 28px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .workspace-group-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            color: #8fa3be;
+            font-weight: 700;
+            align-self: flex-start;
+        }
+
+        .agents-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            width: 100%;
+            gap: 0;
+        }
+
+        .workspace-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+        }
+
+        .badge-pill {
+            background-color: #173766;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 9px;
+            width: 155px;
+            box-shadow: 0 4px 12px rgba(23, 55, 102, 0.1);
+        }
+
+        .card-desc {
+            font-size: 11px;
+            color: #5c6e8d;
+            line-height: 1.45;
+            max-width: 145px;
+        }
+
+        /* Solid arrow between Planner and Execution pills */
+        .agent-arrow {
+            flex-shrink: 0;
+            align-self: flex-start;
+            margin-top: 14px; /* align with pill vertical center */
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .agent-arrow svg {
+            width: 38px;
+            height: 14px;
+            overflow: visible;
+        }
+
+        .mcp-divider {
+            width: 100%;
+            height: 1px;
+            background: #cbd4e1;
+            opacity: 0.55;
+        }
+
+        .mcp-row {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+        }
+
+        .mcp-row .badge-pill {
+            background-color: #0f274d;
+            width: 155px;
+        }
+
+        .mcp-row .card-desc {
+            max-width: 320px;
+        }
+
+        /* ─────── LAYER 3: Output panels ─────── */
+        .layer-outputs {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 22px;
+            width: 290px;
+            flex-shrink: 0;
+        }
+
+        .side-panel {
+            background-color: #e4e9f0;
+            border: 1px solid #cbd4e1;
+            border-radius: 22px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+
+        .panel-icon {
+            background-color: #173766;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .panel-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: white;
+        }
+
+        .panel-content h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0f274d;
+            margin-bottom: 4px;
+        }
+
+        .panel-content p {
+            font-size: 11px;
+            color: #5c6e8d;
+            line-height: 1.4;
+        }
+
+        /* SVG overlay — ONLY for Dashboard→Human-in-loop vertical line,
+           drawn relative to the layer-outputs column itself */
+        .outputs-col {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0; /* spacing provided by panel-connector */
+            width: 290px;
+            flex-shrink: 0;
+        }
+
+        /* Dotted vertical connector between the two right panels */
+        .panel-connector {
+            width: 2px;
+            height: 28px;
+            align-self: center;
+            border-left: 1.8px dashed #8fa3be;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        /* No arrowhead — dotted line only */
+
+        .footer-section {
+            text-align: center;
+            margin-top: 36px;
+        }
+
+        .footer-subtitle {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #7a8fae;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .footer-main {
+            font-size: 22px;
+            color: #0f274d;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-title">Product Overview</div>
+
+    <div class="diagram-row">
+
+        <!-- ── LAYER 1: Core Circle ── -->
+        <div class="layer-core">
+            <div class="semi-circle-bg"></div>
+            <div class="core-circle">
+                <!--
+                    Simple robotic/AI icon: boxy robot head with antenna,
+                    eye slots, and a mouth grid — clean and readable at small size.
+                -->
+                <svg class="bot-icon" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Antenna stem -->
+                    <line x1="21" y1="2" x2="21" y2="8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Antenna ball -->
+                    <circle cx="21" cy="2" r="2" fill="white"/>
+                    <!-- Head (rounded rect) -->
+                    <rect x="7" y="8" width="28" height="22" rx="5" ry="5" fill="white" opacity="0.15"/>
+                    <rect x="7" y="8" width="28" height="22" rx="5" ry="5" stroke="white" stroke-width="1.8"/>
+                    <!-- Left eye -->
+                    <rect x="12" y="13" width="7" height="6" rx="2" fill="white"/>
+                    <!-- Right eye -->
+                    <rect x="23" y="13" width="7" height="6" rx="2" fill="white"/>
+                    <!-- Mouth: three small dots -->
+                    <circle cx="16" cy="24" r="1.5" fill="white"/>
+                    <circle cx="21" cy="24" r="1.5" fill="white"/>
+                    <circle cx="26" cy="24" r="1.5" fill="white"/>
+                    <!-- Neck -->
+                    <rect x="17" y="30" width="8" height="4" rx="2" fill="white" opacity="0.6"/>
+                    <!-- Shoulders / base -->
+                    <rect x="10" y="34" width="22" height="5" rx="3" fill="white" opacity="0.35"/>
+                </svg>
+                <span>PCO Case Worker</span>
+            </div>
+        </div>
+
+        <!-- ── CONNECTOR 1: Core ↔ Workspace (bidirectional dotted) ── -->
+        <div class="connector bidirectional">
+            <div class="left-arrow"></div>
+        </div>
+
+        <!-- ── LAYER 2: Workspace Group ── -->
+        <div class="layer-workspace">
+            <div class="workspace-group">
+                <div class="workspace-group-label">Core Infrastructure</div>
+
+                <div class="agents-row">
+                    <div class="workspace-card">
+                        <div class="badge-pill">Planner Agent</div>
+                        <div class="card-desc">Determines the best course of action after reading the incoming email.</div>
+                    </div>
+
+                    <!-- Straight solid arrow Planner → Execution -->
+                    <div class="agent-arrow">
+                        <svg viewBox="0 0 38 14" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="0" y1="7" x2="29" y2="7" stroke="#173766" stroke-width="2"/>
+                            <polygon points="25,2 37,7 25,12" fill="#173766"/>
+                        </svg>
+                    </div>
+
+                    <div class="workspace-card">
+                        <div class="badge-pill">Execution Agent</div>
+                        <div class="card-desc">Runs the plans generated by the Planner Agent.</div>
+                    </div>
+                </div>
+
+                <div class="mcp-divider"></div>
+
+                <div class="mcp-row">
+                    <div class="badge-pill" style="background-color: #0f274d;">MCP Server</div>
+                    <div class="card-desc" style="max-width: 320px;">Supplies necessary tools for both Agents depending on the task at hand.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── CONNECTOR 2: Workspace → Dashboard (right-pointing dotted) ── -->
+        <div class="connector">
+            <!-- right arrowhead via ::after, line via ::before — both from CSS -->
+        </div>
+
+        <!-- ── LAYER 3: Output Panels ── -->
+        <div class="outputs-col">
+            <div class="side-panel">
+                <div class="panel-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M13,3V9H21V3H13M13,21H21V11H13V21M3,21H11V15H3V21M3,13H11V3H3V13Z"/>
+                    </svg>
+                </div>
+                <div class="panel-content">
+                    <h4>PCO Case Worker Dashboard</h4>
+                    <p>This is where we can see the work being done by the Planner and Execution Agents.</p>
+                </div>
+            </div>
+
+            <!-- Vertical dotted connector between panels -->
+            <div class="panel-connector"></div>
+
+            <div class="side-panel" style="background-color: #fcfdfe; border-color: #d0d7de;">
+                <div class="panel-icon" style="background-color: #1c3d6e;">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,2A5,5 0 0,0 7,7A5,5 0 0,0 12,12A5,5 0 0,0 17,7A5,5 0 0,0 12,2M12,14C7.58,14 4,15.79 4,18V20H20V18C20,15.79 16.42,14 12,14Z"/>
+                    </svg>
+                </div>
+                <div class="panel-content">
+                    <h4>Human-in-the-Loop</h4>
+                    <p>Facilitates active manual oversight, validations, and custom workflow interventions.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
